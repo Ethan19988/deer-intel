@@ -9,6 +9,7 @@ import {
   isActivePath,
   MOBILE_TABS,
   NAV_GROUPS,
+  QUICK_ADD_GROUP,
 } from "@/components/ui/navConfig";
 
 // Phone navigation: four field tabs plus More, which opens every other place
@@ -57,13 +58,13 @@ export default function MobileNav({ activePath }: { activePath?: string } = {}) 
             className="di-more-sheet"
             onClick={(event) => event.stopPropagation()}
           >
-            {NAV_GROUPS.map((group, index) => {
+            {[QUICK_ADD_GROUP, ...NAV_GROUPS].map((group, index) => {
               const links = group.links.filter((link) => !tabHrefs.has(link.href));
               if (links.length === 0) return null;
               return (
                 <div key={group.heading ?? index} style={groupStyle}>
                   {group.heading ? <p style={headingStyle}>{group.heading}</p> : null}
-                  <div style={gridStyle}>
+                  <div style={group.quickAdd ? quickGridStyle : gridStyle}>
                     {links.map((link) => (
                       <Link
                         key={link.href}
@@ -155,6 +156,12 @@ const headingStyle: CSSProperties = {
 };
 
 const gridStyle: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  gap: "0.5rem",
+};
+
+const quickGridStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
   gap: "0.5rem",

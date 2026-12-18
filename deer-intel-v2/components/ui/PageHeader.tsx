@@ -10,7 +10,7 @@ type PageHeaderProps = {
   icon?: ReactNode;
 };
 
-// Tactical page header: flat on the page (no hero box), a mono eyebrow, a big
+// Page title panel (box and blaze stripe in globals.css): a mono eyebrow, a big
 // Bebas title and the page's one real action on the right — the same header on
 // every screen, in every theme.
 export default function PageHeader({
@@ -49,9 +49,6 @@ const headerStyle: CSSProperties = {
   alignItems: "flex-end",
   justifyContent: "space-between",
   gap: "0.85rem 1rem",
-  padding: "0.25rem 0 1rem",
-  marginBottom: "0.25rem",
-  borderBottom: "1px solid var(--border)",
 };
 
 const textStyle: CSSProperties = {

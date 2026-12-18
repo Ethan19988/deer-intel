@@ -195,7 +195,7 @@ export default function StandCard({
       : null;
 
   return (
-    <Card style={cardStyle} id={`stand-${stand.id}`}>
+    <Card className="di-stand-row" style={cardStyle} id={`stand-${stand.id}`}>
       <button
         type="button"
         style={summaryStyle}

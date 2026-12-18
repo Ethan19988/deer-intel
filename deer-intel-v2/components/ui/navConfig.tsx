@@ -31,48 +31,44 @@ export type NavGroup = {
 // HuntingMap). Scrape is the sign most often marked on the walk.
 const DROP_PIN_HREF = "/map?pin=Scrape";
 
+const TODAY: NavLink = { href: "/", label: "Today", icon: (s) => <HomeIcon size={s} /> };
+const MAP: NavLink = { href: "/map", label: "Map", icon: (s) => <MapIcon size={s} /> };
+const CAMERAS: NavLink = { href: "/cameras", label: "Cameras", icon: (s) => <CameraIcon size={s} /> };
+
+// The main action: the button at the top of the menu and the phone's Log tab.
+export const LOG_SIT_LINK: NavLink = { href: "/hunt-log", label: "Log Sit", icon: (s) => <ClipboardIcon size={s} /> };
+
+export const QUICK_ADD_GROUP: NavGroup = {
+  heading: "Quick add",
+  quickAdd: true,
+  links: [
+    { href: "/cameras#add-camera", label: "Camera", icon: (s) => <CameraIcon size={s} /> },
+    { href: "/stands#add-stand", label: "Stand", icon: (s) => <StandIcon size={s} /> },
+    { href: DROP_PIN_HREF, label: "Scrape", icon: (s) => <MapPinIcon size={s} /> },
+  ],
+};
+
+// Daily use first, then planning, reports, and the records behind them.
 export const NAV_GROUPS: NavGroup[] = [
-  // The field tabs. On a phone these are the bottom bar, so the More menu
-  // filters this group out entirely.
-  {
-    links: [
-      { href: "/", label: "Today", icon: (s) => <HomeIcon size={s} /> },
-      { href: "/map", label: "Map", icon: (s) => <MapIcon size={s} /> },
-      { href: "/cameras", label: "Cameras", icon: (s) => <CameraIcon size={s} /> },
-      { href: "/hunt-log", label: "Log Sit", icon: (s) => <ClipboardIcon size={s} /> },
-    ],
-  },
-  {
-    heading: "Quick add",
-    quickAdd: true,
-    links: [
-      { href: "/cameras#add-camera", label: "Camera", icon: (s) => <CameraIcon size={s} /> },
-      { href: "/stands#add-stand", label: "Stand", icon: (s) => <StandIcon size={s} /> },
-      { href: DROP_PIN_HREF, label: "Scrape", icon: (s) => <MapPinIcon size={s} /> },
-    ],
-  },
-  {
-    heading: "In the woods",
-    links: [
-      { href: "/stands", label: "Stands", icon: (s) => <StandIcon size={s} /> },
-      { href: "/hit-list", label: "Hit List", icon: (s) => <DeerIcon size={s} /> },
-      { href: "/ai", label: "AI Scout", icon: (s) => <TargetIcon size={s} /> },
-    ],
-  },
-  {
-    heading: "Season",
-    links: [
-      { href: "/calendar", label: "Calendar", icon: (s) => <CalendarIcon size={s} /> },
-      { href: "/report", label: "Season Report", icon: (s) => <TrophyIcon size={s} /> },
-    ],
-  },
-  {
-    heading: "Ground and crew",
-    links: [
-      { href: "/properties", label: "Properties", icon: (s) => <MapPinIcon size={s} /> },
-      { href: "/party", label: "Party", icon: (s) => <UsersIcon size={s} /> },
-    ],
-  },
+  { heading: "Hunt", links: [
+    TODAY,
+    MAP,
+    { href: "/ai", label: "AI Scout", icon: (s) => <TargetIcon size={s} /> },
+  ] },
+  { heading: "Plan", links: [
+    { href: "/calendar", label: "Calendar", icon: (s) => <CalendarIcon size={s} /> },
+    { href: "/hit-list", label: "Hit List", icon: (s) => <DeerIcon size={s} /> },
+  ] },
+  { heading: "Reports", links: [
+    { href: "/hunt-log", label: "Hunt Log", icon: (s) => <ClipboardIcon size={s} /> },
+    { href: "/report", label: "Season Report", icon: (s) => <TrophyIcon size={s} /> },
+  ] },
+  { heading: "Records", links: [
+    { href: "/properties", label: "Properties", icon: (s) => <MapPinIcon size={s} /> },
+    { href: "/stands", label: "Stands", icon: (s) => <StandIcon size={s} /> },
+    CAMERAS,
+    { href: "/party", label: "Party", icon: (s) => <UsersIcon size={s} /> },
+  ] },
 ];
 
 export const SETTINGS_LINK: NavLink = {
@@ -91,7 +87,7 @@ export const IMPORT_LINK: NavLink = {
 export const FOOTER_LINKS: NavLink[] = [SETTINGS_LINK, IMPORT_LINK];
 
 // Phone bottom bar: the four things done most in the field, plus More.
-export const MOBILE_TABS: NavLink[] = NAV_GROUPS[0].links;
+export const MOBILE_TABS: NavLink[] = [TODAY, MAP, CAMERAS, LOG_SIT_LINK];
 
 export function isActivePath(pathname: string, href: string) {
   // Match on the path alone, ignoring any ?query or #anchor on the link.

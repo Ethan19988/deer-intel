@@ -4,8 +4,10 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import Panel from "@/components/ui/Panel";
 import EmptyState from "@/components/ui/EmptyState";
 import {
+  deerSeenShort,
   deerSeenSummary,
   formatHuntDate,
   formatHuntTimeRange,
@@ -53,7 +55,8 @@ export default function HuntLogList({
   }
 
   return (
-    <div style={listStyle}>
+    <>
+    <Panel title="Sits" count={newestFirstHunts.length} note="Newest first" layout="rows">
       {newestFirstHunts.map((hunt) =>
         hunt.id === editingHuntId && editor ? (
           <Card key={hunt.id} as="article" variant="subtle">
@@ -69,13 +72,25 @@ export default function HuntLogList({
             style={rowButtonStyle}
           >
             <span style={rowTextStyle}>
-              {showPropertyName && getPropertyName
-                ? `${getPropertyName(hunt.propertyId)} · ${huntOneLineSummary(hunt)}`
-                : huntOneLineSummary(hunt)}
+              <span style={rowTitleStyle}>{hunt.standName || "Stand"}</span>
+              <span style={rowMetaStyle}>
+                {[
+                  showPropertyName ? getPropertyName?.(hunt.propertyId) : "",
+                  formatHuntDate(hunt.date),
+                  formatHuntTimeRange(hunt),
+                  hunt.windDirection ? `${hunt.windDirection} wind` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </span>
-            {hunt.harvest || hunt.shotOpportunity ? (
-              <Badge>{huntOutcomeLabel(hunt)}</Badge>
-            ) : null}
+            <span style={rowTagsStyle}>
+              {hunt.harvest || hunt.shotOpportunity ? (
+                <Badge variant="success">{huntOutcomeLabel(hunt)}</Badge>
+              ) : null}
+              <Badge>{deerSeenShort(hunt)}</Badge>
+            </span>
+            <span aria-hidden="true" style={rowChevronStyle}>›</span>
           </button>
         ) : (
           <Card key={hunt.id} as="article" variant="subtle">
@@ -149,6 +164,7 @@ export default function HuntLogList({
           </Card>
         ),
       )}
+    </Panel>
 
       <ConfirmDialog
         open={confirmingHunt !== null}
@@ -169,7 +185,7 @@ export default function HuntLogList({
           if (huntId) onDelete?.(huntId);
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -182,19 +198,14 @@ function HuntDetail({ label, value }: { label: string; value: string }) {
   );
 }
 
-const listStyle: CSSProperties = {
-  display: "grid",
-  gap: "0.5rem",
-};
-
 const rowButtonStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   gap: "0.75rem",
   width: "100%",
-  minHeight: "52px",
-  padding: "0.6rem 0.9rem",
+  minHeight: "60px",
+  padding: "0.7rem 1rem",
   borderRadius: "var(--radius)",
   border: "1px solid var(--border)",
   background: "var(--surface)",
@@ -206,10 +217,35 @@ const rowButtonStyle: CSSProperties = {
 };
 
 const rowTextStyle: CSSProperties = {
+  display: "grid",
+  flex: "1 1 auto",
+  gap: "0.15rem",
   minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+};
+
+const rowTitleStyle: CSSProperties = {
+  fontSize: "1.05rem",
+  fontWeight: 600,
+};
+
+const rowMetaStyle: CSSProperties = {
+  color: "var(--text-muted)",
+  fontSize: "0.88rem",
+  lineHeight: 1.4,
+};
+
+const rowTagsStyle: CSSProperties = {
+  display: "flex",
+  flex: "none",
+  flexDirection: "column",
+  alignItems: "flex-end",
+  gap: "0.35rem",
+};
+
+const rowChevronStyle: CSSProperties = {
+  color: "var(--text-muted)",
+  fontSize: "1.4rem",
+  lineHeight: 1,
 };
 
 const collapseButtonStyle: CSSProperties = {

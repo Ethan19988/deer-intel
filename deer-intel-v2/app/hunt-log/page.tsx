@@ -13,9 +13,10 @@ import SitInProgress from "@/components/hunts/SitInProgress";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
-import { StandIcon } from "@/components/ui/FieldIcons";
+import { ClipboardIcon, DeerIcon, StandIcon, TargetIcon } from "@/components/ui/FieldIcons";
 import PageHeader from "@/components/ui/PageHeader";
 import PageShell from "@/components/ui/PageShell";
+import StatCard from "@/components/ui/StatCard";
 import Tabs from "@/components/ui/Tabs";
 import {
   createDeerIntelId,
@@ -34,6 +35,7 @@ import {
   withHuntDeerProfileIds,
   type HuntFormValues,
 } from "@/lib/huntFormValues";
+import { isSitHunt } from "@/lib/standStats";
 import { huntsForProperty, recentStandIds } from "@/lib/hunts";
 import {
   clearSitDraft,
@@ -458,8 +460,20 @@ export default function HuntLogPage() {
     ? getPropertyName(historyPropertyId)
     : "";
 
+  const sits = historyHunts.filter(isSitHunt);
+  const sum = (field: "bucks" | "does") =>
+    sits.reduce((total, hunt) => total + (hunt[field] || 0), 0);
+
   const historyTab = (
     <div style={historyStyle}>
+      {historyHunts.length > 0 ? (
+        <div className="di-stat-row">
+          <StatCard label="Sits logged" value={sits.length} icon={<ClipboardIcon size={18} />} tone="neutral" />
+          <StatCard label="Bucks seen" value={sum("bucks")} icon={<DeerIcon size={18} />} />
+          <StatCard label="Does seen" value={sum("does")} icon={<DeerIcon size={18} />} tone="green" />
+          <StatCard label="Shot opportunities" value={sits.filter((hunt) => hunt.shotOpportunity).length} icon={<TargetIcon size={18} />} tone="neutral" />
+        </div>
+      ) : null}
       {historyPropertyId && state.properties.length > 1 ? (
         <div style={historyScopeStyle}>
           <span style={historyScopeLabelStyle}>
@@ -512,7 +526,7 @@ export default function HuntLogPage() {
 
   return (
     <PageShell>
-      <PageHeader eyebrow="Hunt log" title="Log a sit" />
+      <PageHeader eyebrow={historyPropertyName || "Every sit"} title="Hunt Log" />
 
       <Tabs
         urlParam="tab"

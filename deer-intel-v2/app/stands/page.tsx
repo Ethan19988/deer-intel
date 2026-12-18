@@ -13,10 +13,12 @@ import {
   CompassIcon,
   PlusIcon,
   StandIcon,
+  TargetIcon,
 } from "@/components/ui/FieldIcons";
 import PageShell from "@/components/ui/PageShell";
 import PageHeader from "@/components/ui/PageHeader";
-import Section from "@/components/ui/Section";
+import Panel from "@/components/ui/Panel";
+import StatCard from "@/components/ui/StatCard";
 import {
   updateDeerIntelStore,
   useDeerIntelStore,
@@ -76,6 +78,9 @@ export default function StandsPage() {
       (rankById.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
       (rankById.get(b.id) ?? Number.MAX_SAFE_INTEGER),
   );
+  const goodWindCount = verdict.check.rows.filter(
+    (row) => row.wind.status === "good",
+  ).length;
   const pickStandId = verdict.check.pick?.stand.id;
   const timingById = new Map(
     verdict.check.rows
@@ -162,13 +167,12 @@ export default function StandsPage() {
             </div>
           ) : null}
 
-          <Section
-            eyebrow="On this property"
-            title="Stand Sites"
-            icon={<StandIcon size={18} />}
-            style={sectionStyle}
+          <Panel
+            title="Stand sites"
+            count={rankedStands.length}
+            note="Best sit first"
+            layout="rows"
           >
-            <div style={listStyle}>
               {rankedStands.map((stand) => {
                 const intelligence = getStandIntelligenceSummary({
                   stand,
@@ -197,8 +201,7 @@ export default function StandsPage() {
                   />
                 );
               })}
-            </div>
-          </Section>
+          </Panel>
         </>
       )}
     </div>
@@ -209,15 +212,6 @@ export default function StandsPage() {
       <PageHeader
         eyebrow={selectedProperty?.name ?? "On this property"}
         title="Stands"
-        meta={
-          propertyStands.length > 0
-            ? [
-                plural(propertyStands.length, "site"),
-                `${huntedStandCount} hunted`,
-                plural(propertyHunts.length, "sit"),
-              ].join(" · ")
-            : undefined
-        }
         action={
           <>
             <Link href="/hunt-log" className="di-link-btn">
@@ -239,22 +233,23 @@ export default function StandsPage() {
         }
       />
 
+      {propertyStands.length > 0 ? (
+        <div className="di-stat-row">
+          <StatCard label="Stand sites" value={propertyStands.length} icon={<StandIcon size={18} />} tone="neutral" />
+          <StatCard label="Good wind next sit" value={goodWindCount} icon={<CompassIcon size={18} />} tone="green" />
+          <StatCard label="Stands hunted" value={huntedStandCount} icon={<TargetIcon size={18} />} tone="neutral" />
+          <StatCard label="Sits logged" value={propertyHunts.length} icon={<ClipboardIcon size={18} />} href="/hunt-log" />
+        </div>
+      ) : null}
+
       {sitesView}
     </PageShell>
   );
 }
 
-function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
 const listStyle: CSSProperties = {
   display: "grid",
   gap: "1rem",
-};
-
-const sectionStyle: CSSProperties = {
-  marginTop: "0.25rem",
 };
 
 const windBannerStyle: CSSProperties = {

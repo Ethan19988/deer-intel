@@ -19,17 +19,21 @@ export default function CameraPhotoStrip({
   photos,
   allHref,
   layout = "row",
+  hideHeader = false,
 }: {
   photos: StripPhoto[];
   allHref?: string;
   /** "row" side-scrolls (Today); "grid" is two columns (Cameras page). */
   layout?: "row" | "grid";
+  /** For use inside a Panel, which already titles it. */
+  hideHeader?: boolean;
 }) {
   if (photos.length === 0) return null;
   const grid = layout === "grid";
 
   return (
     <section style={sectionStyle} aria-label="Latest on camera">
+      {hideHeader ? null : (
       <div style={headerStyle}>
         <h2 style={titleStyle}>Latest on camera</h2>
         {allHref ? (
@@ -38,6 +42,7 @@ export default function CameraPhotoStrip({
           </Link>
         ) : null}
       </div>
+      )}
       <ul style={grid ? gridStyle : rowStyle}>
         {photos.map((photo) => (
           <li key={photo.id} style={grid ? gridItemStyle : itemStyle}>

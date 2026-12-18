@@ -14,9 +14,11 @@ import {
   DeerIcon,
   ImageIcon,
   PlusIcon,
+  TargetIcon,
 } from "@/components/ui/FieldIcons";
 import PageShell from "@/components/ui/PageShell";
 import PageHeader from "@/components/ui/PageHeader";
+import Panel from "@/components/ui/Panel";
 import StatCard from "@/components/ui/StatCard";
 import Tabs from "@/components/ui/Tabs";
 import {
@@ -68,6 +70,9 @@ export default function CamerasPage() {
   const propertyPhotos = state.photoRecords.filter(
     (photo) => photo.propertyId === selectedPropertyId,
   );
+  const needVisitCount = propertyCameras.filter(
+    (camera) => getCameraHealth(camera, propertyChecks).issues.length > 0,
+  ).length;
   const latestCheck = [...propertyChecks].sort(
     (left, right) => dateTime(right.date) - dateTime(left.date),
   )[0];
@@ -143,7 +148,8 @@ export default function CamerasPage() {
             </div>
           ) : null}
 
-          <ul style={rowListStyle} aria-label="Camera sites">
+          <Panel title="Camera sites" count={propertyCameras.length} layout="rows">
+          <ul aria-label="Camera sites">
             {propertyCameras.map((camera) =>
               camera.id === editingId ? (
                 <li key={camera.id} id={`camera-${camera.id}`} style={editItemStyle}>
@@ -163,8 +169,13 @@ export default function CamerasPage() {
               ),
             )}
           </ul>
+          </Panel>
 
-          <CameraPhotoStrip photos={latestPhotos} layout="grid" />
+          {latestPhotos.length > 0 ? (
+            <Panel title="Latest on camera">
+              <CameraPhotoStrip photos={latestPhotos} layout="grid" hideHeader />
+            </Panel>
+          ) : null}
         </>
       )}
     </div>
@@ -172,14 +183,7 @@ export default function CamerasPage() {
 
   const activityTab = (
     <div style={activityStyle}>
-      <div style={statGridStyle}>
-        <StatCard
-          label="Camera Sites"
-          value={propertyCameras.length}
-          detail={`${activeCameraCount} active`}
-          icon={<CameraIcon size={18} />}
-          tone="green"
-        />
+      <div className="di-stat-row">
         <StatCard
           label="Camera Checks"
           value={propertyChecks.length}
@@ -190,13 +194,6 @@ export default function CamerasPage() {
           }`}
           icon={<ClipboardIcon size={18} />}
           tone="green"
-        />
-        <StatCard
-          label="Photo Records"
-          value={propertyPhotos.length}
-          detail="Saved photo history"
-          icon={<ImageIcon size={18} />}
-          tone="neutral"
         />
       </div>
       <CameraIntelligenceSection
@@ -212,11 +209,6 @@ export default function CamerasPage() {
       <PageHeader
         eyebrow={selectedProperty?.name ?? "On this property"}
         title="Cameras"
-        meta={
-          propertyCameras.length > 0
-            ? `${propertyCameras.length} ${propertyCameras.length === 1 ? "site" : "sites"} · ${activeCameraCount} active · ${propertyPhotos.length} ${propertyPhotos.length === 1 ? "photo" : "photos"}`
-            : undefined
-        }
         action={
           <>
             <Link href="/cameras/import" className="di-link-btn">
@@ -236,6 +228,15 @@ export default function CamerasPage() {
           </>
         }
       />
+
+      {propertyCameras.length > 0 ? (
+        <div className="di-stat-row">
+          <StatCard label="Camera sites" value={propertyCameras.length} icon={<CameraIcon size={18} />} tone="neutral" />
+          <StatCard label="Active" value={activeCameraCount} icon={<TargetIcon size={18} />} tone="green" />
+          <StatCard label="Need a visit" value={needVisitCount} icon={<ClipboardIcon size={18} />} tone={needVisitCount ? "warning" : "neutral"} />
+          <StatCard label="Photos" value={propertyPhotos.length} icon={<ImageIcon size={18} />} />
+        </div>
+      ) : null}
 
       <Tabs
         items={[
@@ -261,12 +262,6 @@ function dateTime(date: string | undefined) {
   return Number.isNaN(time) ? 0 : time;
 }
 
-const statGridStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
-  gap: "1rem",
-};
-
 const activityStyle: CSSProperties = {
   display: "grid",
   gap: "1.5rem",
@@ -277,16 +272,8 @@ const listStyle: CSSProperties = {
   gap: "1rem",
 };
 
-const rowListStyle: CSSProperties = {
-  display: "grid",
-  margin: 0,
-  padding: 0,
-  listStyle: "none",
-  borderTop: "1px solid var(--border)",
-};
-
 const editItemStyle: CSSProperties = {
-  padding: "0.75rem 0",
+  padding: "0.75rem 1rem",
   borderBottom: "1px solid var(--border)",
 };
 

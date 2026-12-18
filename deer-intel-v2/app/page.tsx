@@ -3,6 +3,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Card from "@/components/ui/Card";
 import PageShell from "@/components/ui/PageShell";
+import Panel from "@/components/ui/Panel";
+import StatCard from "@/components/ui/StatCard";
+import { CameraIcon, ClipboardIcon, DeerIcon, StandIcon } from "@/components/ui/FieldIcons";
 import Section from "@/components/ui/Section";
 import LiveWeatherPanel from "@/components/weather/LiveWeatherPanel";
 import PropertyPatternReport from "@/components/properties/PropertyPatternReport";
@@ -42,6 +45,8 @@ import { countRecords } from "@/lib/backupReminder";
 import { useDeerIntelStore } from "@/lib/deerIntelStore";
 import { getHuntPlannerSummary } from "@/lib/huntPlanner";
 import { HYDRATION_SAFE_NOW, usePropertyToday } from "@/lib/usePropertyToday";
+import { getCameraHealth } from "@/lib/cameraHealth";
+import { isSitHunt } from "@/lib/standStats";
 import { sitWindLabel } from "@/lib/todayVerdict";
 
 // Below this many of your own timed photos, the regional pattern is shown.
@@ -122,6 +127,15 @@ export default function Home() {
     };
   }, [user, weatherKey]);
 
+  const goodWindCount = verdict.check.rows.filter(
+    (row) => row.wind.status === "good",
+  ).length;
+  // After mount only: "overdue" depends on today's date.
+  const camerasToVisit = now
+    ? propertyCameras.filter(
+        (camera) => getCameraHealth(camera, propertyCameraChecks, { now }).issues.length > 0,
+      ).length
+    : 0;
   const currentWind = forecast?.current.windDirection;
   const hourlyActivity = buildHourlyActivity(
     propertyPhotoRecords,
@@ -136,7 +150,7 @@ export default function Home() {
 
 
   return (
-    <PageShell maxWidth="980px">
+    <PageShell>
       <HuntConditionAlerts
         propertyId={activePropertyId}
         propertyName={activeProperty?.name ?? "This property"}
@@ -152,22 +166,14 @@ export default function Home() {
         forecastAsOf={forecastAsOf}
       />
 
-      <div style={todayStackStyle}>
-        <ConditionsStrip
-          windDirection={forecast?.current.windDirection}
-          windSpeed={forecast?.current.windSpeed}
-          temperature={forecast?.current.temperature}
-          conditions={forecast?.current.weather}
-          moon={moon}
-          pressure={forecast?.pressure}
-        />
-        <CameraAttentionLine
-          cameras={propertyCameras}
-          checks={propertyCameraChecks}
-          now={now}
-        />
-        <SeasonRemindersCard now={now} point={weatherPoint} />
+      <div className="di-stat-row" style={todayStatsStyle}>
+        <StatCard label="Good wind next sit" value={goodWindCount} icon={<StandIcon size={18} />} tone="green" href="/stands" />
+        <StatCard label="Cameras to visit" value={camerasToVisit} icon={<CameraIcon size={18} />} tone={camerasToVisit ? "warning" : "neutral"} href="/cameras" />
+        <StatCard label="Bucks to hunt" value={hitListSlides.length} icon={<DeerIcon size={18} />} href="/hit-list" />
+        <StatCard label="Sits logged" value={propertyHunts.filter(isSitHunt).length} icon={<ClipboardIcon size={18} />} tone="neutral" href="/hunt-log" />
+      </div>
 
+      <div style={todayStackStyle}>
         {activeProperty ? (
           <SetupChecklist
             propertyName={activeProperty.name}
@@ -184,84 +190,122 @@ export default function Home() {
           nowMs={now ? now.getTime() : null}
         />
 
-        <BuckSlideshow slides={hitListSlides} />
-
-        <RutRibbon
-          phase={seasonCtx.phase}
-          phaseLabel={seasonCtx.phaseLabel}
-          daysToPeak={seasonCtx.daysToPeak}
-          propertyId={activePropertyId}
-        />
-
-        <StandCheckPanel
-          check={verdict.check}
-          wind={verdict.wind}
-          whenLabel={verdict.periodLabel}
-        />
-        <BestSitsLine
-          days={forecast?.days ?? []}
-          stands={propertyStands}
-          activeKey={activeSitKey}
-        />
-        <StandWindGrid
-          days={forecast?.days ?? []}
-          stands={propertyStands}
-          activeKey={activeSitKey}
-          pickStandId={verdict.check.pick?.stand.id}
-        />
-
-        <DeerHoursChart
-          activity={chartActivity}
-          regional={
-            chartActivity === regionalActivity && regionalActivity
-              ? {
-                  regionLabel: regionalActivity.regionLabel,
-                  contributors: regionalActivity.contributors,
-                }
-              : undefined
-          }
-          sunriseHour={isoHour(forecast?.sunriseIso)}
-          sunsetHour={isoHour(forecast?.sunsetIso)}
-          nowHour={now ? now.getHours() + now.getMinutes() / 60 : undefined}
-        />
-
-        <CameraPhotoStrip
-          photos={stripPhotos}
-          allHref={activeProperty ? "/cameras" : "/properties"}
-        />
-
-        <Card as="section" variant="subtle" style={conditionsCardStyle}>
-          <CollapsibleSection
-            title="All conditions"
-            description="Forecast, wind compass, moon, barometer, and movement score"
-            variant="bare"
-          >
-            {/* Wind, moon and pressure show once, in the instruments below. */}
-            <LiveWeatherPanel
-              point={weatherPoint}
-              essentialsOnly
-              emptyHint={
-                activeProperty
-                  ? "Set this property's center point (Properties › Edit details) to load live weather. Map pins or a camera location work too."
-                  : "Add a property and set its center point to load live weather."
-              }
-            />
-            <div style={instrumentsRowStyle}>
-              {/* Graded on the verdict's next-sit wind, like the headline. */}
-              <WindCompass
+        <div className="di-panel-grid">
+          {propertyStands.length > 0 ? (
+            <Panel title="Next sit" count={propertyStands.length} more={{ href: "/stands", label: "Stands" }}>
+              <StandCheckPanel
+                check={verdict.check}
                 wind={verdict.wind}
-                windSpeed={verdict.windSpeed}
-                label={sitWindLabel(verdict.period)}
-                currentWind={currentWind}
-                stands={propertyStands}
-                showStands={false}
+                whenLabel={verdict.periodLabel}
               />
-              <MoonPhaseCard />
-              <Barometer pressure={forecast?.pressure} />
-            </div>
-            <MovementScorePanel point={weatherPoint} />
-          </CollapsibleSection>
-        </Card>
+              <BestSitsLine
+                days={forecast?.days ?? []}
+                stands={propertyStands}
+                activeKey={activeSitKey}
+              />
+              <StandWindGrid
+                days={forecast?.days ?? []}
+                stands={propertyStands}
+                activeKey={activeSitKey}
+                pickStandId={verdict.check.pick?.stand.id}
+              />
+            </Panel>
+          ) : null}
+
+          <div className="di-panel-col">
+            <Panel title="Conditions">
+              <ConditionsStrip
+                windDirection={forecast?.current.windDirection}
+                windSpeed={forecast?.current.windSpeed}
+                temperature={forecast?.current.temperature}
+                conditions={forecast?.current.weather}
+                moon={moon}
+                pressure={forecast?.pressure}
+              />
+              <Card as="section" variant="subtle" style={conditionsCardStyle}>
+                <CollapsibleSection
+                  title="All conditions"
+                  description="Forecast, wind compass, moon, barometer, and movement score"
+                  variant="bare"
+                >
+                  {/* Wind, moon and pressure show once, in the instruments below. */}
+                  <LiveWeatherPanel
+                    point={weatherPoint}
+                    essentialsOnly
+                    emptyHint={
+                      activeProperty
+                        ? "Set this property's center point (Properties › Edit details) to load live weather. Map pins or a camera location work too."
+                        : "Add a property and set its center point to load live weather."
+                    }
+                  />
+                  <div style={instrumentsRowStyle}>
+                    {/* Graded on the verdict's next-sit wind, like the headline. */}
+                    <WindCompass
+                      wind={verdict.wind}
+                      windSpeed={verdict.windSpeed}
+                      label={sitWindLabel(verdict.period)}
+                      currentWind={currentWind}
+                      stands={propertyStands}
+                      showStands={false}
+                    />
+                    <MoonPhaseCard />
+                    <Barometer pressure={forecast?.pressure} />
+                  </div>
+                  <MovementScorePanel point={weatherPoint} />
+                </CollapsibleSection>
+              </Card>
+            </Panel>
+
+            <Panel title="Season" more={{ href: "/calendar", label: "Calendar" }}>
+              <RutRibbon
+                phase={seasonCtx.phase}
+                phaseLabel={seasonCtx.phaseLabel}
+                daysToPeak={seasonCtx.daysToPeak}
+                propertyId={activePropertyId}
+              />
+              <SeasonRemindersCard now={now} point={weatherPoint} />
+            </Panel>
+          </div>
+
+          {propertyCameras.length > 0 ? (
+            <Panel title="Cameras" count={propertyCameras.length} more={{ href: "/cameras", label: "All cameras" }}>
+              <CameraAttentionLine
+                cameras={propertyCameras}
+                checks={propertyCameraChecks}
+                now={now}
+              />
+              <CameraPhotoStrip
+                photos={stripPhotos}
+                hideHeader
+              />
+            </Panel>
+          ) : null}
+
+          {hitListSlides.length > 0 ? (
+            <Panel title="Hit list" count={hitListSlides.length} more={{ href: "/hit-list", label: "All bucks" }}>
+              <BuckSlideshow slides={hitListSlides} hideHeader />
+            </Panel>
+          ) : null}
+
+          {chartActivity.total > 0 ? (
+            <Panel title="Deer movement" more={{ href: "/report", label: "Season report" }}>
+              <DeerHoursChart
+                activity={chartActivity}
+                regional={
+                  chartActivity === regionalActivity && regionalActivity
+                    ? {
+                        regionLabel: regionalActivity.regionLabel,
+                        contributors: regionalActivity.contributors,
+                      }
+                    : undefined
+                }
+                sunriseHour={isoHour(forecast?.sunriseIso)}
+                sunsetHour={isoHour(forecast?.sunsetIso)}
+                nowHour={now ? now.getHours() + now.getMinutes() / 60 : undefined}
+              />
+            </Panel>
+          ) : null}
+        </div>
       </div>
 
       {activeProperty && hasPatternSignal ? (
@@ -282,8 +326,14 @@ function isoHour(iso: string | undefined): number | undefined {
 
 const todayStackStyle: CSSProperties = {
   display: "grid",
+  // min 0, not min-content, so a long line can't push the page off a phone.
+  gridTemplateColumns: "minmax(0, 1fr)",
   gap: "1rem",
-  margin: "1rem 0 2rem",
+  margin: "0 0 2rem",
+};
+
+const todayStatsStyle: CSSProperties = {
+  marginTop: "1rem",
 };
 
 const conditionsCardStyle: CSSProperties = {

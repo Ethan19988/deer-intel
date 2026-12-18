@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import { MapPinIcon } from "@/components/ui/FieldIcons";
 import { cleanPropertyField, propertyRegionLabel } from "@/lib/propertyFields";
@@ -44,7 +45,6 @@ export default function PropertyCard({
     <Card
       as="div"
       id={`property-${property.id}`}
-      className={isEditing ? undefined : "di-card-lift"}
       style={cardStyle}
     >
       {isEditing ? (
@@ -72,23 +72,26 @@ export default function PropertyCard({
       ) : (
         <>
           <Link href={`/properties/${property.id}`} style={summaryLinkStyle}>
-            <h3 style={nameStyle}>{property.name}</h3>
-            <p style={regionStyle}>
-              {propertyRegionLabel(property, ", ") || "Region not set"}
-            </p>
-
-            {stats ? (
-              <dl style={statsGridStyle}>
-                <Stat label="Cameras" value={stats.cameras} />
-                <Stat label="Stands" value={stats.stands} />
-                <Stat label="Sits" value={stats.sits} />
-                <Stat label="Buck photos" value={stats.buckPhotos} accent />
-              </dl>
-            ) : null}
-
-            <p style={lastSitStyle}>
-              {stats?.lastSitLabel ? `Last sit ${stats.lastSitLabel}` : "No sits logged yet"}
-            </p>
+            <span style={rowTextStyle}>
+              <h3 style={nameStyle}>{property.name}</h3>
+              <span style={regionStyle}>
+                {[
+                  propertyRegionLabel(property, ", ") || "Region not set",
+                  stats?.lastSitLabel ? `Last sit ${stats.lastSitLabel}` : "No sits logged yet",
+                ].join(" · ")}
+              </span>
+              {stats ? (
+                <span style={tagRowStyle}>
+                  <Badge>{countLabel(stats.stands, "stand")}</Badge>
+                  <Badge>{countLabel(stats.cameras, "camera")}</Badge>
+                  <Badge>{countLabel(stats.sits, "sit")}</Badge>
+                  {stats.buckPhotos > 0 ? (
+                    <Badge variant="success">{countLabel(stats.buckPhotos, "buck photo")}</Badge>
+                  ) : null}
+                </span>
+              ) : null}
+            </span>
+            <span aria-hidden="true" style={chevronStyle}>›</span>
           </Link>
 
           {cleanPropertyField(property.notes) ? (
@@ -101,14 +104,6 @@ export default function PropertyCard({
               of an average of your pins.
             </p>
           ) : null}
-
-          <Link
-            href={`/properties/${property.id}`}
-            className="di-navbtn"
-            style={openPropertyButtonStyle}
-          >
-            Open property
-          </Link>
 
           <div style={quietRowStyle}>
             <button
@@ -132,28 +127,15 @@ export default function PropertyCard({
   );
 }
 
-function Stat({
-  label,
-  value,
-  accent = false,
-}: {
-  label: string;
-  value: number;
-  accent?: boolean;
-}) {
-  return (
-    <div style={statStyle}>
-      <dt style={statLabelStyle}>{label}</dt>
-      <dd style={{ ...statValueStyle, ...(accent && value > 0 ? statAccentStyle : null) }}>
-        {value}
-      </dd>
-    </div>
-  );
+function countLabel(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 const summaryLinkStyle: CSSProperties = {
-  display: "grid",
-  gap: "0.35rem",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: "1rem",
   color: "inherit",
   textDecoration: "none",
 };
@@ -167,51 +149,27 @@ const nameStyle: CSSProperties = {
 };
 
 const regionStyle: CSSProperties = {
-  margin: 0,
   color: "var(--text-muted)",
-  fontWeight: 600,
+  fontSize: "0.92rem",
 };
 
-const statsGridStyle: CSSProperties = {
+const rowTextStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  gap: "0.4rem",
-  margin: "0.6rem 0 0",
+  gap: "0.3rem",
+  minWidth: 0,
 };
 
-const statStyle: CSSProperties = {
-  display: "grid",
-  gap: "0.1rem",
-  padding: "0.55rem 0.5rem",
-  borderRadius: "var(--radius-sm)",
-  background: "var(--surface-2)",
-  border: "1px solid var(--border)",
-  textAlign: "center",
+const tagRowStyle: CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "0.35rem",
+  marginTop: "0.25rem",
 };
 
-const statLabelStyle: CSSProperties = {
-  order: 2,
+const chevronStyle: CSSProperties = {
   color: "var(--text-muted)",
-  fontSize: "0.72rem",
-  fontWeight: 700,
-};
-
-const statValueStyle: CSSProperties = {
-  margin: 0,
-  color: "var(--text)",
-  fontFamily: "var(--font-display), system-ui, sans-serif",
-  fontSize: "1.35rem",
-  fontWeight: 800,
-};
-
-const statAccentStyle: CSSProperties = {
-  color: "var(--accent-2)",
-};
-
-const lastSitStyle: CSSProperties = {
-  margin: "0.2rem 0 0",
-  color: "var(--text-muted)",
-  fontSize: "0.88rem",
+  fontSize: "1.4rem",
+  lineHeight: 1,
 };
 
 const hintStyle: CSSProperties = {
@@ -227,9 +185,8 @@ const hintStyle: CSSProperties = {
 
 const quietRowStyle: CSSProperties = {
   display: "flex",
-  justifyContent: "space-between",
-  gap: "1rem",
-  marginTop: "0.25rem",
+  gap: "1.25rem",
+  marginTop: "0.35rem",
 };
 
 const quietButtonStyle: CSSProperties = {
@@ -291,37 +248,6 @@ const cardTitleStyle: CSSProperties = {
   fontSize: "1.35rem",
   lineHeight: 1.25,
 };
-
-
-const secondaryButtonStyle: CSSProperties = {
-  display: "inline-flex",
-  minHeight: "44px",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "0.7rem 0.9rem",
-  borderRadius: "var(--radius-sm)",
-  border: "1px solid var(--border-strong)",
-  background: "var(--surface-2)",
-  color: "var(--text)",
-  fontSize: "0.95rem",
-  fontWeight: "bold",
-  cursor: "pointer",
-  textDecoration: "none",
-};
-
-const openPropertyButtonStyle: CSSProperties = {
-  ...secondaryButtonStyle,
-  width: "100%",
-  marginTop: "0.9rem",
-  border: "1px solid var(--accent)",
-  background: "var(--accent)",
-  color: "#fff",
-};
-
-
-
-
-
 
 const notesStyle: CSSProperties = {
   margin: "0.75rem 0 0",

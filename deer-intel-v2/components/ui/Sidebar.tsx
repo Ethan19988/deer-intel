@@ -7,7 +7,9 @@ import BuckMark from "@/components/ui/BuckMark";
 import {
   FOOTER_LINKS,
   isActivePath as isActive,
+  LOG_SIT_LINK,
   NAV_GROUPS,
+  QUICK_ADD_GROUP,
 } from "@/components/ui/navConfig";
 
 const ICON_SIZE = 18;
@@ -26,6 +28,27 @@ export default function Sidebar({ activePath }: { activePath?: string } = {}) {
       </Link>
 
       <nav className="di-sidebar-nav">
+        <Link
+          href={LOG_SIT_LINK.href}
+          className="di-link-btn di-link-btn--primary di-sidebar-main"
+        >
+          {LOG_SIT_LINK.icon(ICON_SIZE)}
+          Log a sit
+        </Link>
+        <p className="di-sidebar-heading">{QUICK_ADD_GROUP.heading}</p>
+        <div className="di-sidebar-quick">
+          {QUICK_ADD_GROUP.links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-label={`Add ${link.label.toLowerCase()}`}
+            >
+              {link.icon(16)}
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
         {NAV_GROUPS.map((group, index) => (
           <div key={group.heading ?? `group-${index}`} className="di-sidebar-group">
             {group.heading ? (
@@ -36,12 +59,7 @@ export default function Sidebar({ activePath }: { activePath?: string } = {}) {
                 key={link.href}
                 href={link.href}
                 className="di-sidebar-link"
-                aria-label={group.quickAdd ? `Add ${link.label.toLowerCase()}` : undefined}
-                aria-current={
-                  !group.quickAdd && isActive(pathname, link.href)
-                    ? "page"
-                    : undefined
-                }
+                aria-current={isActive(pathname, link.href) ? "page" : undefined}
               >
                 <span className="di-sidebar-icon" aria-hidden="true">
                   {link.icon(ICON_SIZE)}

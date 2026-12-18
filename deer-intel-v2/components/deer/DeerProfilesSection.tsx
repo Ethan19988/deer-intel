@@ -6,6 +6,7 @@ import DeerProfileCard from "@/components/deer/DeerProfileCard";
 import Link from "next/link";
 import PhotoImage from "@/components/photos/PhotoImage";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
+import Panel from "@/components/ui/Panel";
 import EmptyState from "@/components/ui/EmptyState";
 import { DeerIcon } from "@/components/ui/FieldIcons";
 import { buildBuckSitPlan } from "@/lib/buckSitPlan";
@@ -159,7 +160,7 @@ export default function DeerProfilesSection({
             <PhotoImage
               imageId={card.imageId}
               alt={`${summary.profile.nickname} on camera`}
-              aspectRatio={16 / 9}
+              aspectRatio={4 / 3}
               style={statusLabel ? { ...photoStyle, ...inactivePhotoStyle } : photoStyle}
             />
           ) : (
@@ -177,6 +178,9 @@ export default function DeerProfilesSection({
             {card?.usualTime && !statusLabel ? (
               <span style={timeTagStyle}>{card.usualTime}</span>
             ) : null}
+          </span>
+          <span aria-hidden="true" style={{ ...chevronStyle, ...(open ? chevronOpenStyle : null) }}>
+            ›
           </span>
         </button>
         {open ? (
@@ -204,7 +208,9 @@ export default function DeerProfilesSection({
   return (
     <section id="deer-profiles" aria-label="Hit list">
       {active.length > 0 ? (
-        <ul style={listStyle}>{active.map(renderBuck)}</ul>
+        <Panel title="Bucks to hunt" count={active.length} layout="rows">
+          <ul>{active.map(renderBuck)}</ul>
+        </Panel>
       ) : (
         <p style={allDoneStyle}>
           Every buck on this property is harvested or retired. Tag a new buck on
@@ -355,29 +361,42 @@ const inactivePhotoStyle: CSSProperties = {
 
 const itemStyle: CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  borderBottom: "1px solid var(--border)",
   scrollMarginTop: "4.5rem",
 };
 
 const cardStyle: CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "104px minmax(0, 1fr) auto",
+  alignItems: "center",
+  gap: "0.9rem",
   width: "100%",
-  padding: 0,
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius)",
-  overflow: "hidden",
-  background: "var(--surface)",
+  padding: "0.75rem 1rem",
+  border: 0,
+  background: "transparent",
   color: "inherit",
   textAlign: "left",
   cursor: "pointer",
 };
 
 const cardOpenStyle: CSSProperties = {
-  borderColor: "var(--accent-2)",
+  background: "var(--surface-2)",
+};
+
+const chevronStyle: CSSProperties = {
+  color: "var(--text-muted)",
+  fontSize: "1.4rem",
+  lineHeight: 1,
+};
+
+const chevronOpenStyle: CSSProperties = {
+  transform: "rotate(90deg)",
 };
 
 const photoStyle: CSSProperties = {
   border: 0,
-  borderRadius: 0,
+  borderRadius: "var(--radius-sm)",
   background: "var(--surface-2)",
 };
 
@@ -385,17 +404,18 @@ const noPhotoStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  aspectRatio: "16 / 5",
+  aspectRatio: "4 / 3",
   background: "var(--surface-2)",
   color: "var(--text-muted)",
 };
 
 const captionStyle: CSSProperties = {
   display: "flex",
-  alignItems: "flex-end",
+  flexWrap: "wrap",
+  alignItems: "center",
   justifyContent: "space-between",
-  gap: "0.75rem",
-  padding: "0.7rem 0.9rem 0.8rem",
+  gap: "0.5rem 0.75rem",
+  minWidth: 0,
 };
 
 const captionTextStyle: CSSProperties = {
@@ -407,7 +427,7 @@ const captionTextStyle: CSSProperties = {
 const nameStyle: CSSProperties = {
   color: "var(--text)",
   fontFamily: "var(--font-display), sans-serif",
-  fontSize: "2rem",
+  fontSize: "1.6rem",
   letterSpacing: "0.03em",
   lineHeight: 0.95,
   textTransform: "uppercase",
@@ -435,5 +455,5 @@ const timeTagStyle: CSSProperties = {
 };
 
 const detailStyle: CSSProperties = {
-  paddingTop: "0.75rem",
+  padding: "0.75rem 1rem 1.1rem",
 };

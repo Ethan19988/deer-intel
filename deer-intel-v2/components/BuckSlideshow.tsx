@@ -27,9 +27,12 @@ const PAUSE_AFTER_TOUCH_MS = 12000;
 export default function BuckSlideshow({
   slides,
   allHref = "/hit-list",
+  hideHeader = false,
 }: {
   slides: HitListSlide[];
   allHref?: string;
+  /** For use inside a Panel, which already titles it. */
+  hideHeader?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const pausedUntil = useRef(0);
@@ -68,12 +71,14 @@ export default function BuckSlideshow({
 
   return (
     <section style={sectionStyle} aria-roledescription="carousel" aria-label="Hit list">
+      {hideHeader ? null : (
       <div style={headerStyle}>
         <h2 style={titleStyle}>Hit list</h2>
         <Link href={allHref} style={allLinkStyle}>
           {count} {count === 1 ? "buck" : "bucks"}
         </Link>
       </div>
+      )}
 
       <div
         ref={trackRef}

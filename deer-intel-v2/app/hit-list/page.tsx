@@ -6,6 +6,8 @@ import PageShell from "@/components/ui/PageShell";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import CollapsibleSection from "@/components/ui/CollapsibleSection";
+import StatCard from "@/components/ui/StatCard";
+import { CameraIcon, DeerIcon, SunriseIcon, TrophyIcon } from "@/components/ui/FieldIcons";
 import Card from "@/components/ui/Card";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -14,6 +16,7 @@ import { useDeerIntelStore } from "@/lib/deerIntelStore";
 import { usePartyBucks, usePartyBuckPhotos, usePartyRoster } from "@/lib/useParty";
 import DeerProfilesSection from "@/components/deer/DeerProfilesSection";
 import { getDeerProfileSummaries, isActiveDeerProfile } from "@/lib/deerProfiles";
+import { getPhotoDeerProfileIds, photoRecordTime } from "@/lib/photos";
 import { usePropertyToday } from "@/lib/usePropertyToday";
 import type { PartyBuck } from "@/types/party";
 
@@ -43,7 +46,7 @@ export default function HitListPage() {
     state.properties[0];
   const propertyId = property?.id ?? "";
   // Same forecast and next-sit key as Today, for each buck's "Best sits".
-  const { forecast, activeSitKey } = usePropertyToday(propertyId);
+  const { forecast, activeSitKey, now } = usePropertyToday(propertyId);
   const propertyPhotos = state.photoRecords.filter((photo) => photo.propertyId === propertyId);
   const summaries = getDeerProfileSummaries({
     profiles: state.deerProfiles.filter((profile) => profile.propertyId === propertyId),
@@ -54,10 +57,27 @@ export default function HitListPage() {
     isActiveDeerProfile(summary.profile),
   ).length;
 
+  const linkedPhotos = propertyPhotos.filter(
+    (photo) => getPhotoDeerProfileIds(photo).length > 0,
+  );
+  const buckPhotoCount = linkedPhotos.length;
+  // After mount only, so the server and first client render agree.
+  const recentIds = new Set(
+    now
+      ? linkedPhotos
+          .filter((photo) => now.getTime() - photoRecordTime(photo) <= 7 * 86_400_000)
+          .flatMap(getPhotoDeerProfileIds)
+      : [],
+  );
+  const seenThisWeek = summaries.filter(
+    (summary) =>
+      isActiveDeerProfile(summary.profile) && recentIds.has(summary.profile.id),
+  ).length;
+
   return (
     <PageShell>
       <PageHeader
-        eyebrow={`Hit List · ${activeCount} ${activeCount === 1 ? "buck" : "bucks"}${property ? ` · ${property.name}` : ""}`}
+        eyebrow={property?.name ?? "Your bucks"}
         title="Hit List"
         action={
           available ? (
@@ -74,6 +94,15 @@ export default function HitListPage() {
           ) : undefined
         }
       />
+
+      {summaries.length > 0 ? (
+        <div className="di-stat-row">
+          <StatCard label="Bucks to hunt" value={activeCount} icon={<DeerIcon size={18} />} />
+          <StatCard label="Seen in last 7 days" value={seenThisWeek} icon={<SunriseIcon size={18} />} tone="green" />
+          <StatCard label="Buck photos" value={buckPhotoCount} icon={<CameraIcon size={18} />} tone="neutral" href="/cameras" />
+          <StatCard label="Harvested or retired" value={summaries.length - activeCount} icon={<TrophyIcon size={18} />} tone="neutral" />
+        </div>
+      ) : null}
 
       {property ? (
         <ErrorBoundary fallbackTitle="Your bucks couldn't load">

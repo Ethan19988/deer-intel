@@ -1,114 +1,52 @@
-import type { CSSProperties, ReactNode } from "react";
-import Card from "./Card";
+import type { ReactNode } from "react";
+import Link from "next/link";
 
-type StatTone = "blaze" | "green" | "neutral";
+type StatTone = "blaze" | "green" | "warning" | "neutral";
 
 type StatCardProps = {
   label: string;
   value: number | string;
-  detail: string;
-  /** Optional line-icon shown in a tinted badge beside the label. */
+  detail?: string;
+  /** Optional line-icon at the right of the label. */
   icon?: ReactNode;
-  /** Accent for the number + icon badge. Defaults to blaze. */
+  /** Color of the bar across the top and the icon. Defaults to blaze. */
   tone?: StatTone;
+  /** Makes the whole tile a link to the list behind the number. */
+  href?: string;
 };
 
-const TONE: Record<
-  StatTone,
-  { value: string; badgeBg: string; badgeBorder: string; badgeFg: string }
-> = {
-  blaze: {
-    value: "var(--accent-2)",
-    badgeBg: "var(--accent-2-tint)",
-    badgeBorder: "var(--accent-2-tint-border)",
-    badgeFg: "var(--accent-2-text)",
-  },
-  green: {
-    value: "var(--accent)",
-    badgeBg: "var(--accent-tint)",
-    badgeBorder: "var(--accent-tint-border)",
-    badgeFg: "var(--accent-text)",
-  },
-  neutral: {
-    value: "var(--text)",
-    badgeBg: "var(--surface-2)",
-    badgeBorder: "var(--border)",
-    badgeFg: "var(--text-muted)",
-  },
-};
-
+// A number tile: label and icon, then the number, with the tone's color as a
+// bar across the top. Put tiles in a `di-stat-row`.
 export default function StatCard({
   label,
   value,
   detail,
   icon,
   tone = "blaze",
+  href,
 }: StatCardProps) {
-  const palette = TONE[tone];
-
-  return (
-    <Card>
-      <div style={labelRowStyle}>
+  const content = (
+    <>
+      <span className="di-stat-label">
+        {label}
         {icon ? (
-          <span
-            style={{
-              ...badgeStyle,
-              background: palette.badgeBg,
-              border: `1px solid ${palette.badgeBorder}`,
-              color: palette.badgeFg,
-            }}
-            aria-hidden="true"
-          >
+          <span className="di-stat-icon" aria-hidden="true">
             {icon}
           </span>
         ) : null}
-        <p style={labelStyle}>{label}</p>
-      </div>
-      <p style={{ ...valueStyle, color: palette.value }}>{value}</p>
-      <p style={detailStyle}>{detail}</p>
-    </Card>
+      </span>
+      <span className="di-stat-value">{value}</span>
+      {detail ? <span className="di-stat-detail">{detail}</span> : null}
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className="di-stat" data-tone={tone}>
+      {content}
+    </Link>
+  ) : (
+    <div className="di-stat" data-tone={tone}>
+      {content}
+    </div>
   );
 }
-
-const labelRowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "0.5rem",
-};
-
-const badgeStyle: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "1.85rem",
-  height: "1.85rem",
-  borderRadius: "var(--radius-sm)",
-  flex: "none",
-};
-
-const labelStyle: CSSProperties = {
-  margin: 0,
-  color: "var(--text-muted)",
-  fontFamily: "var(--font-geist-mono), ui-monospace, monospace",
-  fontSize: "0.7rem",
-  fontWeight: 500,
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
-};
-
-const valueStyle: CSSProperties = {
-  margin: "0.55rem 0 0",
-  fontFamily: "var(--font-display), system-ui, sans-serif",
-  fontSize: "2.6rem",
-  fontWeight: 400,
-  lineHeight: 1,
-  letterSpacing: "0.02em",
-  fontVariantNumeric: "tabular-nums",
-};
-
-const detailStyle: CSSProperties = {
-  margin: "0.55rem 0 0",
-  color: "var(--text-muted)",
-  fontSize: "0.98rem",
-  lineHeight: 1.5,
-};

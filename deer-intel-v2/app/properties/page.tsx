@@ -11,9 +11,11 @@ import PropertyForm, {
 } from "@/components/properties/PropertyForm";
 import Card from "@/components/ui/Card";
 import EmptyState from "@/components/ui/EmptyState";
-import { MapPinIcon } from "@/components/ui/FieldIcons";
+import { CameraIcon, ClipboardIcon, MapPinIcon, StandIcon } from "@/components/ui/FieldIcons";
 import PageShell from "@/components/ui/PageShell";
 import PageHeader from "@/components/ui/PageHeader";
+import Panel from "@/components/ui/Panel";
+import StatCard from "@/components/ui/StatCard";
 import Tabs from "@/components/ui/Tabs";
 import {
   createDeerIntelId,
@@ -236,7 +238,7 @@ export default function PropertiesPage() {
         description="Add your first hunting property from the Add property tab to unlock the map, stands, cameras, and hunt log."
       />
     ) : (
-      <div style={propertyListStyle}>
+      <Panel title="All properties" count={properties.length} layout="rows">
         {properties.map((property) => (
           <PropertyCard
             key={property.id}
@@ -251,7 +253,7 @@ export default function PropertiesPage() {
             stats={propertyStats(property.id)}
           />
         ))}
-      </div>
+      </Panel>
     );
 
   function propertyStats(propertyId: string): PropertyCardStats {
@@ -284,16 +286,20 @@ export default function PropertiesPage() {
   );
 
   return (
-    <PageShell maxWidth="980px">
+    <PageShell>
       <PageHeader
         eyebrow="Your ground"
         title="Properties"
-        meta={
-          properties.length > 0
-            ? `${properties.length} ${properties.length === 1 ? "property" : "properties"} · ${stands.length} ${stands.length === 1 ? "stand" : "stands"} · ${cameras.length} ${cameras.length === 1 ? "camera" : "cameras"}`
-            : undefined
-        }
       />
+
+      {properties.length > 0 ? (
+        <div className="di-stat-row">
+          <StatCard label="Properties" value={properties.length} icon={<MapPinIcon size={18} />} />
+          <StatCard label="Stands" value={stands.length} icon={<StandIcon size={18} />} tone="green" href="/stands" />
+          <StatCard label="Cameras" value={cameras.length} icon={<CameraIcon size={18} />} tone="neutral" href="/cameras" />
+          <StatCard label="Sits logged" value={hunts.length} icon={<ClipboardIcon size={18} />} tone="neutral" href="/hunt-log" />
+        </div>
+      ) : null}
 
       <Tabs
         items={[
@@ -326,9 +332,4 @@ export default function PropertiesPage() {
 
 const addCardStyle: CSSProperties = {
   padding: "1.25rem",
-};
-
-const propertyListStyle: CSSProperties = {
-  display: "grid",
-  gap: "1rem",
 };

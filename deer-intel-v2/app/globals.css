@@ -2198,3 +2198,207 @@ textarea {
   color: #ef8f7c !important;
   border-color: #5a1d14 !important;
 }
+
+/* ---- Organized pages: title panel, number tiles, titled lists -------------
+   Every page reads top to bottom the same way: a title panel with the page's
+   action, number tiles, then titled boxes of rows. */
+.di-page-header {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  padding: 1rem 1.15rem 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-3);
+}
+.di-page-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--accent-2);
+}
+
+.di-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 45%), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.di-stat {
+  --tone: var(--accent-2);
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.8rem 0.95rem 0.85rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--tone);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.di-stat[data-tone="green"] { --tone: var(--accent); }
+.di-stat[data-tone="warning"] { --tone: var(--warning-text); }
+.di-stat[data-tone="neutral"] { --tone: var(--border-strong); }
+a.di-stat:hover { background: var(--surface-3); }
+.di-stat-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.4rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.di-stat-icon { display: inline-flex; flex: none; color: var(--text-muted); }
+.di-stat-value {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.di-stat-detail { color: var(--text-muted); font-size: 0.85rem; line-height: 1.35; }
+
+.di-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.di-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 46px;
+  padding: 0 1rem;
+  border-bottom: 2px solid var(--accent-2);
+  background: var(--surface-3);
+}
+.di-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.di-panel-count {
+  padding: 0.12rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.di-panel-count[data-empty] { background: var(--surface); color: var(--text-muted); }
+.di-panel-more,
+.di-panel-note { flex: none; color: var(--text-muted); font-size: 0.88rem; font-weight: 600; }
+.di-panel-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Rows: whatever each row is (card, button, list item), it sits flat in the
+   box with a hairline between. !important beats the rows' inline card look. */
+.di-panel-rows,
+.di-panel-rows > ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 !important; margin: 0; padding: 0; list-style: none; border: 0 !important; }
+.di-panel-rows > :is(.di-card, button, article) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.di-panel-rows > * + :is(.di-card, button, article) { border-top: 1px solid var(--border) !important; }
+.di-panel-rows > ul > li:last-child { border-bottom: 0 !important; }
+.di-panel-rows > .di-stand-row.di-card { padding: 0 !important; }
+.di-panel-rows > button:hover,
+.di-panel-rows .di-stand-row > button:hover { background: var(--surface-2) !important; }
+
+.di-panel-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.di-panel-stack > * {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0.95rem 1rem !important;
+}
+.di-panel-stack > * + * { border-top: 1px solid var(--border) !important; }
+
+/* Today's boxes: one column on a phone, two side by side on a wide screen. */
+.di-panel-grid,
+.di-panel-col { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 1080px) {
+  .di-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .di-page-header-action { justify-content: flex-start; }
+}
+
+.di-panel + .di-collapsible-section { margin-top: 1rem; }
+#deer-profiles { margin-bottom: 1rem; }
+
+/* Section titles carry a blaze bar and a line under them. */
+.di-section-header { padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-strong); }
+.di-section-header h2 { padding-left: 0.6rem; border-left: 3px solid var(--accent-2); }
+
+/* Left menu: one main button, quick adds under it, then the groups, sized so
+   the whole menu fits a laptop screen. */
+.di-sidebar-nav { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.di-sidebar-link { min-height: 35px; padding: 0.25rem 0.65rem; }
+.di-sidebar-group + .di-sidebar-group { margin-top: 0.6rem; }
+.di-sidebar-link[aria-current="page"] {
+  border-color: transparent;
+  background: var(--surface-3);
+  box-shadow: inset 3px 0 0 var(--accent-2);
+  color: var(--text);
+}
+.di-sidebar-link[aria-current="page"] .di-sidebar-icon { color: var(--accent-2); }
+.di-sidebar-main { min-height: 44px; margin-bottom: 0.5rem; }
+.di-sidebar-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+.di-sidebar-quick a {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 0.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.di-sidebar-quick a:hover { background: var(--surface-2); color: var(--text); }
+
+/* Phone More menu: same groups as the left menu, as rows with the icon first. */
+.di-more-link:not(.di-more-add) {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 50px;
+  gap: 0.6rem;
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+}
+.di-more-link[aria-current="page"] {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+  box-shadow: inset 3px 0 0 var(--accent-2);
+  color: var(--text);
+}

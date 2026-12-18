@@ -112,8 +112,9 @@ const URGENT_ISSUES = new Set<CameraHealthIssue["kind"]>([
 
 const nameRowStyle: CSSProperties = {
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
-  gap: "0.5rem",
+  gap: "0.2rem 0.5rem",
   minWidth: 0,
 };
 
@@ -125,6 +126,7 @@ const chipStyle: CSSProperties = {
 };
 
 const itemStyle: CSSProperties = {
+  padding: "0.35rem 0",
   borderBottom: "1px solid var(--border)",
 };
 
@@ -132,6 +134,7 @@ const rowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: "0.25rem",
+  padding: "0 0.6rem 0 1rem",
 };
 
 const linkStyle: CSSProperties = {
